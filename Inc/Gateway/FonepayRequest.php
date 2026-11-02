@@ -137,7 +137,7 @@ class FonepayRequest
             'currency'        => $order->get_currency(),
             'date'            => current_time('m/d/Y'),
             'remark_1'        => $this->getPaymentRemark($order),
-            'remark_2'        => get_site_url(),
+            'remark_2'        => $this->limitLength(get_site_url(), 50), // Fonepay's R2 limit.
             'return_url'      => $this->notify_url,
         ];
 
@@ -170,15 +170,19 @@ class FonepayRequest
         $product_names = [];
 
         foreach ($items as $item) {
-            $product = $item->get_product();
-
+            // The name saved on the order line, which survives the product being deleted.
             array_push(
                 $product_names,
-                preg_replace('/[^a-zA-Z0-9_ -]/s', ' ', $product->get_name())
+                preg_replace('/[^a-zA-Z0-9_ -]/s', ' ', $item->get_name())
             );
         }
 
         $remark = implode(',', $product_names);
+
+        // Names with no Latin letters or digits (e.g. Devanagari) are stripped to nothing readable.
+        if (!preg_match('/[a-zA-Z0-9]/', $remark)) {
+            $remark = 'Order ' . $order->get_order_number();
+        }
 
         return $this->limitLength($remark, 150);
     }

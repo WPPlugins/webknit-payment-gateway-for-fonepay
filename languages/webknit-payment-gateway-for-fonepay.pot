@@ -2,28 +2,27 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Webknit Payment Gateway for Fonepay 1.0.0\n"
+"Project-Id-Version: Webknit Payment Gateway for Fonepay 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webknit-payment-gateway-for-fonepay\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-27T06:05:51+00:00\n"
+"POT-Creation-Date: 2026-11-02T15:16:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webknit-payment-gateway-for-fonepay\n"
 
 #. Plugin Name of the plugin
 #: webknit-payment-gateway-for-fonepay.php
-#: Inc/Gateway/FonepayGateway.php:266
+#: Inc/Gateway/FonepayGateway.php:244
 msgid "Webknit Payment Gateway for Fonepay"
 msgstr ""
 
 #. Plugin URI of the plugin
-#. Author URI of the plugin
 #: webknit-payment-gateway-for-fonepay.php
-msgid "https://webknitdigital.com"
+msgid "https://webknitdigital.com/products/webknit-payment-gateway-for-fonepay/"
 msgstr ""
 
 #. Description of the plugin
@@ -34,6 +33,11 @@ msgstr ""
 #. Author of the plugin
 #: webknit-payment-gateway-for-fonepay.php
 msgid "Webknit Digital"
+msgstr ""
+
+#. Author URI of the plugin
+#: webknit-payment-gateway-for-fonepay.php
+msgid "https://webknitdigital.com"
 msgstr ""
 
 #: Inc/Admin/FonepayOrderMetaBox.php:40
@@ -149,45 +153,63 @@ msgstr ""
 msgid "Sandbox mode is enabled - only test accounts will work."
 msgstr ""
 
-#: Inc/Gateway/FonepayGateway.php:189
+#: Inc/Gateway/FonepayGateway.php:167
 msgid "Gateway Disabled"
 msgstr ""
 
-#: Inc/Gateway/FonepayGateway.php:189
+#: Inc/Gateway/FonepayGateway.php:167
 msgid "Fonepay does not support your store currency."
 msgstr ""
 
 #. translators: 1: plugin name 2: five stars
-#: Inc/Gateway/FonepayGateway.php:265
+#: Inc/Gateway/FonepayGateway.php:243
 #, php-format
 msgid "If you like %1$s please leave us a %2$s rating. A huge thanks in advance!"
 msgstr ""
 
 #. translators: %s: plugin version
-#: Inc/Gateway/FonepayGateway.php:289
+#: Inc/Gateway/FonepayGateway.php:267
 #, php-format
 msgid "Version %1$s | By <a href=\"https://webknitdigital.com/\" target=\"_blank\">Webknit Digital</a>"
 msgstr ""
 
-#: Inc/Gateway/FonepayIpnHandler.php:207
+#. translators: %s: payment status
+#: Inc/Gateway/FonepayIpnHandler.php:108
+#, php-format
+msgid "Ignored a %s Fonepay result because this order already has a payment."
+msgstr ""
+
+#: Inc/Gateway/FonepayIpnHandler.php:114
+msgid "Your Fonepay payment was cancelled and you have not been charged. Your order has been cancelled."
+msgstr ""
+
+#: Inc/Gateway/FonepayIpnHandler.php:152
+msgid "A Fonepay payment return could not be verified, so the order was not changed."
+msgstr ""
+
+#: Inc/Gateway/FonepayIpnHandler.php:155
+msgid "We could not verify your Fonepay payment. If money was deducted from your account, please contact us before paying again."
+msgstr ""
+
+#: Inc/Gateway/FonepayIpnHandler.php:243
 msgid "IPN payment completed"
 msgstr ""
 
 #. translators: %s: payment status
-#: Inc/Gateway/FonepayIpnHandler.php:242
-#: Inc/Gateway/FonepayIpnHandler.php:257
+#: Inc/Gateway/FonepayIpnHandler.php:278
+#: Inc/Gateway/FonepayIpnHandler.php:293
 #, php-format
 msgid "Payment %s via IPN."
 msgstr ""
 
 #. translators: %s: order link.
-#: Inc/Gateway/FonepayIpnHandler.php:270
+#: Inc/Gateway/FonepayIpnHandler.php:306
 #, php-format
 msgid "Payment for cancelled order %s received"
 msgstr ""
 
 #. translators: %s: order ID.
-#: Inc/Gateway/FonepayIpnHandler.php:273
+#: Inc/Gateway/FonepayIpnHandler.php:309
 #, php-format
 msgid "Order #%s has been marked paid by Fonepay IPN, but was previously cancelled. Admin handling required."
 msgstr ""

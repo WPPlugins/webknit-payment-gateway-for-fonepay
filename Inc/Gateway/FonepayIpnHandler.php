@@ -42,7 +42,7 @@ class FonepayIpnHandler extends FonepayResponse
         $missing_params   = [];
 
         foreach ($required_params as $param) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- server-to-server callback from Fonepay, not a same-site form; authenticity is verified via the DV HMAC signature in validateDv(), not a nonce.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- browser redirect from Fonepay, not a same-site form; authenticity is verified via the DV HMAC signature in validateDv(), not a nonce.
             if (!isset($_GET[$param])) {
                 array_push($missing_params, $param);
             }
@@ -60,11 +60,7 @@ class FonepayIpnHandler extends FonepayResponse
                 exit;
             }
 
-            wp_die(
-                'Fonepay Verification Failure',
-                'Fonepay IPN',
-                ['response' => 500]
-            );
+            $this->handleVerificationFailure($requested);
         }
 
         FonepayGateway::log('Parameter' . implode(', ', $missing_params) . ' missing in response');
@@ -103,8 +99,22 @@ class FonepayIpnHandler extends FonepayResponse
 
             if ($payment_status === 'completed') {
                 $this->paymentStatusCompleted($order, $response);
+            } elseif ($order->is_paid()) {
+                // A stale failed/cancelled return must not undo a recorded payment.
+                FonepayGateway::log('Ignoring ' . $payment_status . ' result, Order #' . $order->get_id() . ' already has a payment.');
+
+                $order->add_order_note(
+                    /* translators: %s: payment status */
+                    sprintf(__('Ignored a %s Fonepay result because this order already has a payment.', 'webknit-payment-gateway-for-fonepay'), $payment_status)
+                );
             } elseif ($payment_status === 'cancelled') {
                 $this->paymentStatusCancelled($order, $response);
+
+                // WooCommerce's thank-you page would say the order was received.
+                wc_add_notice(__('Your Fonepay payment was cancelled and you have not been charged. Your order has been cancelled.', 'webknit-payment-gateway-for-fonepay'), 'notice');
+                wp_safe_redirect(wc_get_cart_url());
+
+                exit;
             } else {
                 $this->paymentStatusFailed($order, $response);
             }
@@ -121,6 +131,32 @@ class FonepayIpnHandler extends FonepayResponse
 
             exit;
         }
+    }
+
+    /**
+     * Send the customer somewhere useful when a return can't be verified.
+     *
+     * @param array $requested Sanitized IPN request data.
+     */
+    protected function handleVerificationFailure($requested)
+    {
+        $order = $this->getFonepayOrder($requested['PRN']);
+
+        if ($order && $order->is_paid()) {
+            wp_safe_redirect($this->gateway->get_return_url($order));
+
+            exit;
+        }
+
+        if ($order) {
+            $order->add_order_note(__('A Fonepay payment return could not be verified, so the order was not changed.', 'webknit-payment-gateway-for-fonepay'));
+        }
+
+        wc_add_notice(__('We could not verify your Fonepay payment. If money was deducted from your account, please contact us before paying again.', 'webknit-payment-gateway-for-fonepay'), 'error');
+
+        wp_safe_redirect($order && $order->needs_payment() ? $order->get_checkout_payment_url() : wc_get_cart_url());
+
+        exit;
     }
 
     /**
@@ -194,7 +230,7 @@ class FonepayIpnHandler extends FonepayResponse
         if ($order->has_status(wc_get_is_paid_statuses())) {
             FonepayGateway::log('Aborting, Order #' . $order->get_id() . ' is already complete.');
 
-            exit;
+            return;
         }
 
         if ($order->has_status('cancelled')) {

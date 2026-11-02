@@ -4,7 +4,7 @@ Tags: woocommerce, fonepay, payment gateway, Nepali online payment
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,7 +48,7 @@ Upload the plugin zip through Plugins > Add New > Upload Plugin, or extract it i
 
 This plugin connects to Fonepay's payment API to process checkout payments.
 
-At checkout, when a customer chooses Fonepay, the order amount, order reference, merchant code, and signature are sent to Fonepay's request endpoint and the customer is redirected there to complete payment. After payment, Fonepay sends the payment result back to this plugin via a server-to-server callback (IPN) to confirm the order.
+At checkout, when a customer chooses Fonepay, the order amount, order reference, merchant code, and signature are sent to Fonepay's request endpoint and the customer is redirected there to complete payment. After payment, Fonepay redirects the customer's browser back to this site with the payment result, which the plugin verifies to confirm the order.
 
 This service is provided by Fonepay (F1Soft International): [terms of service](https://fonepay.com/terms-and-conditions), [privacy policy](https://fonepay.com/content/privacy-policy).
 
@@ -76,9 +76,9 @@ Yes, this is expected behavior. All payment gateways in WooCommerce must change 
 
 For downloadable products, WooCommerce's default setting only grants access once the order is "completed". You can enable "Grant access to download the product after payment" under WooCommerce > Settings > Products to release downloads as soon as the order is "processing".
 
-= I have the correct Merchant Code and Secret but still get "Fonepay Verification Failure". =
+= Customers see "We could not verify your Fonepay payment" even though my Merchant Code and Secret are correct. =
 
-Please contact [Fonepay support](https://fonepay.com/contact-us) to confirm your Merchant Code and Secret are correct, and that you're using the matching sandbox or live credentials for your current mode.
+The order is left unchanged and a note is added to it. Please contact [Fonepay support](https://fonepay.com/contact-us) to confirm your Merchant Code and Secret are correct, and that you're using the matching sandbox or live credentials for your current mode.
 
 = I get an error saying activation was blocked, or a warning notice, because of "another Fonepay payment gateway plugin" =
 
@@ -86,7 +86,9 @@ This happens if another Fonepay gateway plugin is also active - both plugins reg
 
 = Where can I report bugs or get support? =
 
-Contact Webknit Digital at [webknitdigital.com](https://webknitdigital.com/contact/).
+Contact Webknit Digital at [webknitdigital.com](https://webknitdigital.com/contact/) to report bugs or ask questions.
+
+Paid support is also available for setup, customization, integration, testing, and deployment, on a one-off or retainer basis.
 
 == Screenshots ==
 
@@ -95,6 +97,19 @@ Contact Webknit Digital at [webknitdigital.com](https://webknitdigital.com/conta
 3. The Fonepay Transactions report under WooCommerce > Fonepay Transactions.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: blank page when returning to an already paid order.
+* Fix: payment error when an ordered product has been deleted.
+* Fix: failed or cancelled results no longer change a paid order.
+* Improved: customer-friendly message when a payment can't be verified.
+* Improved: cancelled payments return to the cart with a notice.
+* Improved: Fonepay stays hidden at checkout until credentials for the current mode are set.
+* Improved: credentials for the selected mode are required in settings.
+* Improved: order number is used as the payment remark when product names can't be sent.
+* Improved: site URL sent to Fonepay is limited to 50 characters.
+* Changed: new installs start with Fonepay disabled.
+* Changed: logs are no longer deleted when settings are saved.
 
 = 1.0.0 =
 * 1st release

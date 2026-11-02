@@ -4,7 +4,7 @@
  * Plugin Name: Webknit Payment Gateway for Fonepay
  * Plugin URI: https://webknitdigital.com/products/webknit-payment-gateway-for-fonepay/
  * Description: Enables Fonepay as a payment gateway in WooCommerce for Nepal.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Webknit Digital
@@ -48,7 +48,7 @@ add_action(
     }
 );
 
-define('WEBKNIT_WOO_FONEPAY_VERSION', '1.0.0');
+define('WEBKNIT_WOO_FONEPAY_VERSION', '1.0.1');
 define('WEBKNIT_WOO_FONEPAY_PLUGIN_NAME', 'Webknit Payment Gateway for Fonepay');
 define('WEBKNIT_WOO_FONEPAY_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WEBKNIT_WOO_FONEPAY_PLUGIN_URL', plugin_dir_url(__FILE__));

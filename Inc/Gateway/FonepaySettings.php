@@ -16,7 +16,7 @@ class FonepaySettings
                 'title'   => __('Enable/Disable', 'webknit-payment-gateway-for-fonepay'),
                 'type'    => 'checkbox',
                 'label'   => __('Enable Fonepay Payment', 'webknit-payment-gateway-for-fonepay'),
-                'default' => 'yes',
+                'default' => 'no',
             ],
             'title' => [
                 'title'       => __('Title', 'webknit-payment-gateway-for-fonepay'),

@@ -129,28 +129,6 @@ class FonepayGateway extends \WC_Payment_Gateway
     }
 
     /**
-     * Processes and saves options.
-     * If there is an error thrown, will continue to save and validate fields, but will leave the erroring field out.
-     *
-     * @return bool was anything saved?
-     */
-    public function process_admin_options()
-    {
-        $saved = parent::process_admin_options();
-
-        // Maybe clear logs.
-        if ('yes' !== $this->get_option('debug', 'no')) {
-            if (empty(self::$log)) {
-                self::$log = wc_get_logger();
-            }
-
-            self::$log->clear('Fonepay');
-        }
-
-        return $saved;
-    }
-
-    /**
      * Check if this gateway is enabled and available in the user's country.
      *
      * @return bool
@@ -171,7 +149,7 @@ class FonepayGateway extends \WC_Payment_Gateway
      */
     public function is_available()
     {
-        return parent::is_available() && $this->is_valid_for_use();
+        return parent::is_available() && $this->is_valid_for_use() && !$this->needs_setup();
     }
 
     /**
@@ -234,7 +212,7 @@ class FonepayGateway extends \WC_Payment_Gateway
             'webknit_woo_fonepay_admin',
             WEBKNIT_WOO_FONEPAY_PLUGIN_URL . 'assets/js/fonepay-admin.js',
             [],
-            WC_VERSION,
+            WEBKNIT_WOO_FONEPAY_VERSION,
             true
         );
 

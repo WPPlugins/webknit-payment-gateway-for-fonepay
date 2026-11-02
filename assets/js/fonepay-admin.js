@@ -2,8 +2,9 @@
 	'use strict';
 
 	/**
-	 * Show the sandbox merchant fields and hide the live ones (or vice versa)
-	 * to match the current state of the "Enable Sandbox Mode" checkbox.
+	 * Show and require the sandbox merchant fields and hide the live ones (or
+	 * vice versa) to match the current state of the "Enable Sandbox Mode"
+	 * checkbox. Hidden fields must not stay required or they would block saving.
 	 */
 	function toggleMerchantFields() {
 		var checkbox = document.getElementById( 'woocommerce_fonepay_testmode' );
@@ -25,6 +26,7 @@
 
 			if ( row ) {
 				row.style.display = entry[ 1 ] ? '' : 'none';
+				field.required = entry[ 1 ];
 			}
 		} );
 	}
