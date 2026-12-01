@@ -1,10 +1,10 @@
 === Webknit Payment Gateway for Fonepay ===
-Contributors: webknitdigital
+Contributors: webknitdigital, prajwolshrestha
 Tags: woocommerce, fonepay, payment gateway, Nepali online payment
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,16 @@ Paid support is also available for setup, customization, integration, testing, a
 3. The Fonepay Transactions report under WooCommerce > Fonepay Transactions.
 
 == Changelog ==
+
+= 1.0.2 =
+* Fix: Fonepay Transactions report showed only the first 10 orders; it now pages through all of them.
+* Fix: "Number of transactions per page" setting now saves.
+* Fix: report search is kept when changing page or sorting.
+* Fix: sorting the report by amount now uses the full amount, including decimals.
+* Fix: WooCommerce notice when viewing a Fonepay order.
+* Improved: failed or cancelled payments return to checkout with a notice, and the cart is kept.
+* Improved: incomplete payment returns show a friendly message instead of an error page.
+* Improved: merchant secrets are masked in settings, with a show/hide button.
 
 = 1.0.1 =
 * Fix: blank page when returning to an already paid order.

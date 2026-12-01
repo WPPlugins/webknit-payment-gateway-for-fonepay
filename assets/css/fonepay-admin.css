@@ -51,3 +51,33 @@ input[type="checkbox"][id^="woocommerce_fonepay_"]:disabled {
 	cursor: not-allowed;
 	opacity: 0.5;
 }
+
+/*
+ * Show/hide button next to the merchant secret fields, matched to the
+ * field's height with the icon centred.
+ */
+.fonepay-secret-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+table.form-table .fonepay-toggle-secret.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0;
+}
+
+table.form-table .fonepay-toggle-secret .dashicons,
+table.form-table .fonepay-toggle-secret .dashicons::before {
+	width: 20px;
+	height: 20px;
+	font-size: 20px;
+	line-height: 20px;
+	vertical-align: middle;
+}

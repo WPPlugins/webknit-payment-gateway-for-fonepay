@@ -63,12 +63,14 @@ class FonepayIpnHandler extends FonepayResponse
             $this->handleVerificationFailure($requested);
         }
 
-        FonepayGateway::log('Parameter' . implode(', ', $missing_params) . ' missing in response');
+        FonepayGateway::log('Missing parameters in Fonepay response: ' . implode(', ', $missing_params));
 
-        wp_die(
-            'Fonepay Request Failure',
-            'Fonepay IPN',
-            ['response' => 500]
+        // An incomplete return can't be verified; treat it the same way.
+        $this->handleVerificationFailure(
+            [
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see note above.
+                'PRN' => isset($_GET['PRN']) ? wc_clean(wp_unslash($_GET['PRN'])) : null,
+            ]
         );
     }
 
@@ -117,6 +119,14 @@ class FonepayIpnHandler extends FonepayResponse
                 exit;
             } else {
                 $this->paymentStatusFailed($order, $response);
+
+                // Fonepay's Cancel button also returns RC=failed, so this may be a
+                // cancellation rather than a decline. Return to checkout instead of
+                // the order-received page, which would empty the cart.
+                wc_add_notice(__('Your Fonepay payment was not completed. Please try again or choose another payment method.', 'webknit-payment-gateway-for-fonepay'), 'error');
+                wp_safe_redirect(wc_get_checkout_url());
+
+                exit;
             }
 
             wp_safe_redirect(
@@ -301,15 +311,13 @@ class FonepayIpnHandler extends FonepayResponse
      */
     protected function paymentStatusPaidCancelledOrder($order)
     {
-        if (version_compare(WC_VERSION, '3.3.0', '>')) {
-            /* translators: %s: order link. */
-            $order_paid_message = sprintf(__('Payment for cancelled order %s received', 'webknit-payment-gateway-for-fonepay'), '<a class="link" href="' . esc_url($order->get_edit_order_url()) . '">' . $order->get_order_number() . '</a>');
+        /* translators: %s: order link. */
+        $order_paid_message = sprintf(__('Payment for cancelled order %s received', 'webknit-payment-gateway-for-fonepay'), '<a class="link" href="' . esc_url($order->get_edit_order_url()) . '">' . $order->get_order_number() . '</a>');
 
-            /* translators: %s: order ID. */
-            $admin_message = sprintf(__('Order #%s has been marked paid by Fonepay IPN, but was previously cancelled. Admin handling required.', 'webknit-payment-gateway-for-fonepay'), $order->get_order_number());
+        /* translators: %s: order ID. */
+        $admin_message = sprintf(__('Order #%s has been marked paid by Fonepay IPN, but was previously cancelled. Admin handling required.', 'webknit-payment-gateway-for-fonepay'), $order->get_order_number());
 
-            $this->sendIpnEmailNotification($order_paid_message, $admin_message);
-        }
+        $this->sendIpnEmailNotification($order_paid_message, $admin_message);
     }
 
     /**

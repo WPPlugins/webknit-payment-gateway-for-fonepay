@@ -41,7 +41,9 @@ class FonepaySettings
             ],
             'merchant_secret' => [
                 'title'       => __('Live Merchant Secret', 'webknit-payment-gateway-for-fonepay'),
-                'type'        => 'text',
+                'type'        => 'password',
+                // Stop browsers from filling in a saved login password.
+                'custom_attributes' => ['autocomplete' => 'new-password'],
                 'desc_tip'    => true,
                 'description' => __('Your live Fonepay Merchant Secret.', 'webknit-payment-gateway-for-fonepay'),
                 'default'     => '',
@@ -55,7 +57,9 @@ class FonepaySettings
             ],
             'sandbox_merchant_secret' => [
                 'title'       => __('Test Merchant Secret', 'webknit-payment-gateway-for-fonepay'),
-                'type'        => 'text',
+                'type'        => 'password',
+                // Stop browsers from filling in a saved login password.
+                'custom_attributes' => ['autocomplete' => 'new-password'],
                 'desc_tip'    => true,
                 'description' => __('Your test (sandbox) Fonepay Merchant Secret.', 'webknit-payment-gateway-for-fonepay'),
                 'default'     => '',

@@ -31,7 +31,59 @@
 		} );
 	}
 
+	/**
+	 * Add a show/hide button after a merchant secret field. The field always
+	 * starts hidden; the button only changes how it is displayed, not how it
+	 * is saved.
+	 *
+	 * @param {string} id Field id.
+	 */
+	function addSecretToggle( id ) {
+		var field = document.getElementById( id ),
+			__ = wp.i18n.__;
+
+		if ( ! field ) {
+			return;
+		}
+
+		var wrap = document.createElement( 'span' ),
+			button = document.createElement( 'button' ),
+			icon = document.createElement( 'span' );
+
+		wrap.className = 'fonepay-secret-wrap';
+		field.parentNode.insertBefore( wrap, field );
+		wrap.appendChild( field );
+
+		button.type = 'button';
+		button.className = 'button fonepay-toggle-secret';
+		button.setAttribute( 'aria-controls', id );
+		icon.setAttribute( 'aria-hidden', 'true' );
+		button.appendChild( icon );
+		wrap.appendChild( button );
+
+		function update( visible ) {
+			field.type = visible ? 'text' : 'password';
+			icon.className = 'dashicons ' + ( visible ? 'dashicons-hidden' : 'dashicons-visibility' );
+			button.setAttribute( 'aria-pressed', visible ? 'true' : 'false' );
+			button.setAttribute(
+				'aria-label',
+				visible
+					? __( 'Hide secret', 'webknit-payment-gateway-for-fonepay' )
+					: __( 'Show secret', 'webknit-payment-gateway-for-fonepay' )
+			);
+		}
+
+		button.addEventListener( 'click', function() {
+			update( 'password' === field.type );
+		} );
+
+		update( false );
+	}
+
 	document.addEventListener( 'DOMContentLoaded', function() {
+		addSecretToggle( 'woocommerce_fonepay_merchant_secret' );
+		addSecretToggle( 'woocommerce_fonepay_sandbox_merchant_secret' );
+
 		var checkbox = document.getElementById( 'woocommerce_fonepay_testmode' );
 
 		if ( ! checkbox ) {

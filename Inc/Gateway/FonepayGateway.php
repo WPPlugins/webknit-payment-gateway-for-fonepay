@@ -211,9 +211,15 @@ class FonepayGateway extends \WC_Payment_Gateway
         wp_enqueue_script(
             'webknit_woo_fonepay_admin',
             WEBKNIT_WOO_FONEPAY_PLUGIN_URL . 'assets/js/fonepay-admin.js',
-            [],
+            ['wp-i18n'],
             WEBKNIT_WOO_FONEPAY_VERSION,
             true
+        );
+
+        wp_set_script_translations(
+            'webknit_woo_fonepay_admin',
+            'webknit-payment-gateway-for-fonepay',
+            WEBKNIT_WOO_FONEPAY_PLUGIN_DIR . 'languages'
         );
 
         wp_enqueue_style(

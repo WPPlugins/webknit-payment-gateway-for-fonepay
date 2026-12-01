@@ -50,7 +50,7 @@ class FonepayOrderMetaBox
         $order = ($post instanceof \WP_Post) ? wc_get_order($post->ID) : $post;
 
         $meta_info  = '<p>' . esc_html__('Payment Method:', 'webknit-payment-gateway-for-fonepay') . ' <strong>' . esc_html__('Fonepay', 'webknit-payment-gateway-for-fonepay') . '</strong></p>';
-        $meta_info .= '<p>' . esc_html__('Transaction ID:', 'webknit-payment-gateway-for-fonepay') . ' <strong>' . esc_html($order->get_meta('_transaction_id')) . '</strong></p>';
+        $meta_info .= '<p>' . esc_html__('Transaction ID:', 'webknit-payment-gateway-for-fonepay') . ' <strong>' . esc_html($order->get_transaction_id()) . '</strong></p>';
 
         echo wp_kses_post($meta_info);
     }
