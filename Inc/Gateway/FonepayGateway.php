@@ -90,9 +90,10 @@ class FonepayGateway extends \WC_Payment_Gateway
         add_filter('admin_footer_text', [$this, 'adminFooterText'], 20);
         add_filter('update_footer', [$this, 'adminFooterVersion'], 21);
 
-        if (!$this->is_valid_for_use()) {
-            $this->enabled = 'no';
-        } elseif ($this->merchant_code && $this->merchant_secret) {
+        // Registered whatever the active currency is: on a multi-currency
+        // store the customer may come back from Fonepay in another currency.
+        // Each return is checked against its own order.
+        if ($this->merchant_code && $this->merchant_secret) {
             new FonepayIpnHandler($this);
         }
     }
@@ -129,46 +130,72 @@ class FonepayGateway extends \WC_Payment_Gateway
     }
 
     /**
-     * Check if this gateway is enabled and available in the user's country.
+     * Whether Fonepay accepts the given currency.
+     *
+     * @param string $currency Currency code.
+     * @return bool
+     */
+    public function isSupportedCurrency($currency)
+    {
+        return in_array($currency, apply_filters('woocommerce_fonepay_supported_currencies', ['NPR']), true);
+    }
+
+    /**
+     * Whether Fonepay accepts the currency active for the current request.
      *
      * @return bool
      */
     public function is_valid_for_use()
     {
-        return in_array(get_woocommerce_currency(), apply_filters('woocommerce_fonepay_supported_currencies', ['NPR']), true);
+        return $this->isSupportedCurrency(get_woocommerce_currency());
     }
 
     /**
      * Whether the gateway is shown as a checkout option for the current
-     * request. Unlike is_valid_for_use() (checked once at construction),
-     * this runs on every checkout render, so on a multi-currency store the
-     * gateway is hidden live whenever the active currency isn't NPR -
-     * instead of coercing/mislabeling a non-NPR order total as NPR.
+     * request. On a multi-currency store it is hidden whenever the customer
+     * isn't paying in NPR. On the "Pay for order" page the order's own
+     * currency is used, since the active currency may differ from it.
      *
      * @return bool
      */
     public function is_available()
     {
-        return parent::is_available() && $this->is_valid_for_use() && !$this->needs_setup();
+        if (!parent::is_available() || $this->needs_setup()) {
+            return false;
+        }
+
+        $order_id = absint(get_query_var('order-pay'));
+        $order    = $order_id ? wc_get_order($order_id) : false;
+
+        return $this->isSupportedCurrency($order ? $order->get_currency() : get_woocommerce_currency());
     }
 
     /**
      * Admin Panel Options.
-     * - Options for bits like 'title' and availability on a country-by-country basis.
      */
     public function admin_options()
     {
-        if ($this->is_valid_for_use()) {
-            parent::admin_options();
-        } else {
+        $store_currency = get_option('woocommerce_currency');
+
+        if (!$this->isSupportedCurrency($store_currency)) {
 ?>
-            <div class="inline error">
+            <div class="inline notice notice-warning">
                 <p>
-                    <strong><?php esc_html_e('Gateway Disabled', 'webknit-payment-gateway-for-fonepay'); ?></strong>: <?php esc_html_e('Fonepay does not support your store currency.', 'webknit-payment-gateway-for-fonepay'); ?>
+                    <?php
+                    echo esc_html(
+                        sprintf(
+                            /* translators: %s: store currency code */
+                            __('Your store currency is %s. Fonepay only accepts Nepalese Rupees (NPR), so it is offered at checkout only when the customer pays in NPR, for example through a multi-currency plugin.', 'webknit-payment-gateway-for-fonepay'),
+                            $store_currency
+                        )
+                    );
+                    ?>
                 </p>
             </div>
 <?php
         }
+
+        parent::admin_options();
     }
 
     /**
@@ -187,7 +214,17 @@ class FonepayGateway extends \WC_Payment_Gateway
      */
     public function process_payment($order_id)
     {
-        $order           = wc_get_order($order_id);
+        $order = wc_get_order($order_id);
+
+        // Never send a non-NPR total to Fonepay, which would charge it as NPR.
+        if (!$order || !$this->isSupportedCurrency($order->get_currency())) {
+            wc_add_notice(__('Fonepay only accepts payments in Nepalese Rupees (NPR). Please choose another payment method.', 'webknit-payment-gateway-for-fonepay'), 'error');
+
+            return [
+                'result' => 'failure',
+            ];
+        }
+
         $fonepay_request = new FonepayRequest($this);
 
         return [

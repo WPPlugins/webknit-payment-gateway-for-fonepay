@@ -3,8 +3,8 @@ Contributors: webknitdigital, prajwolshrestha
 Tags: woocommerce, fonepay, payment gateway, Nepali online payment
 Requires at least: 6.0
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 1.0.2
+Tested up to: 7.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,13 @@ Paid support is also available for setup, customization, integration, testing, a
 3. The Fonepay Transactions report under WooCommerce > Fonepay Transactions.
 
 == Changelog ==
+
+= 1.0.3 =
+* Fix: Fonepay can now be set up on stores whose default currency isn't NPR, such as stores using a multi-currency plugin. It is offered at checkout when the customer pays in NPR.
+* Fix: payments are recorded even if the customer returns from Fonepay while the store shows another currency.
+* Improved: orders in other currencies are never sent to Fonepay.
+* Improved: the Pay for order page offers Fonepay based on the order's currency.
+* Changed: tested up to WordPress 7.2 and WooCommerce 11.3.
 
 = 1.0.2 =
 * Fix: Fonepay Transactions report showed only the first 10 orders; it now pages through all of them.
